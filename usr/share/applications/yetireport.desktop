@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Informes del sistema
+Name[es]=Informes del sistema
+Name[en]=System Reports
+GenericName=Informes del sistema
+GenericName[es]=Informes del sistema
+GenericName[en]=System Reports
+Comment=Avisos, información del equipo y fallos de programas
+Comment[es]=Avisos, información del equipo y fallos de programas
+Comment[en]=Reports, computer information and program crashes
+Exec=yetireport
+Icon=yetireport
+Terminal=false
+Categories=System;Monitor;
+Keywords=report;crash;info;system;informe;fallo;sistema;
+StartupNotify=false

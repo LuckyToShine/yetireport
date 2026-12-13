@@ -1,0 +1,13 @@
+[package]
+name = "yetireport"
+version = "2.0.0"
+edition = "2024"
+description = "Informes del sistema de Yeti Linux"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/LuckyToShine/yetireport"
+
+[dependencies]
+slint = "1.19"
+
+[build-dependencies]
+slint-build = "1.19"

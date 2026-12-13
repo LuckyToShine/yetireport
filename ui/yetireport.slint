@@ -1,0 +1,717 @@
+import { ScrollView, StandardTableView, TextEdit } from "std-widgets.slint";
+
+// Same Brand global as yetiwelcome and yetinanny (palette from the Yeti Linux website, light only).
+global Brand {
+    out property <color> sapphire: #0F4C9E;
+    out property <color> sapphire-hover: #0B3A7A;
+    out property <color> sapphire-deep: #081C3A;
+    out property <color> frost: #EEF3F8;
+    out property <color> card: #FFFFFF;
+    out property <color> sunk: #E2EAF2;
+    out property <color> guava: #F4727E;
+    out property <color> guava-hover: #F78A94;
+    out property <color> ink-cta: #020A17;
+    out property <color> ink-mid: #2F4666;
+    out property <color> ink-soft: #4C6280;
+    out property <color> border: #0F4C9E24;
+    out property <image> logo: @image-url("../usr/share/icons/hicolor/scalable/apps/yetireport.svg");
+}
+
+// One report from src/checks.rs. `id` picks the text below; `detail` and `detail2` fill it in.
+export struct Report {
+    id: string,
+    detail: string,
+    detail2: string,
+    key: string,
+}
+
+// yetinanny's button: yetiwelcome's plus `enabled`.
+component Button inherits Rectangle {
+    in property <string> text;
+    in property <bool> cta;
+    in property <bool> enabled: true;
+    callback clicked;
+
+    accessible-role: button;
+    accessible-label: text;
+    accessible-enabled: enabled;
+    accessible-action-default => { if (enabled) { clicked(); } }
+    forward-focus: focus;
+    horizontal-stretch: 0;
+    min-width: label.preferred-width + 32px;
+    min-height: 38px;
+    border-radius: 8px;
+    opacity: enabled ? 1 : 0.45;
+    background: cta
+        ? (touch.pressed ? Brand.guava.darker(0.12) : touch.has-hover ? Brand.guava-hover : Brand.guava)
+        : (touch.pressed ? Brand.sapphire-deep : touch.has-hover ? Brand.sapphire-hover : Brand.sapphire);
+    animate background { duration: 100ms; easing: ease-out; }
+
+    focus := FocusScope {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+
+    label := Text {
+        width: 100%;
+        height: 100%;
+        text: root.text;
+        color: cta ? Brand.ink-cta : #FFFFFF;
+        font-size: 14px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    Rectangle {
+        x: -4px;
+        y: -4px;
+        width: parent.width + 8px;
+        height: parent.height + 8px;
+        border-radius: 11px;
+        border-width: focus.has-focus ? 3px : 0;
+        border-color: Brand.sapphire-deep;
+    }
+}
+
+// A quieter button for secondary actions ("Ignorar"): sapphire text, no fill.
+component LinkButton inherits Rectangle {
+    in property <string> text;
+    callback clicked;
+
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default => { clicked(); }
+    forward-focus: focus;
+    horizontal-stretch: 0;
+    min-width: label.preferred-width + 24px;
+    min-height: 38px;
+    border-radius: 8px;
+    border-width: focus.has-focus ? 2px : 1px;
+    border-color: focus.has-focus ? Brand.sapphire-deep : Brand.border;
+    background: touch.pressed ? Brand.sunk.darker(0.05) : touch.has-hover ? Brand.sunk : transparent;
+    animate background { duration: 100ms; easing: ease-out; }
+
+    focus := FocusScope {
+        width: 100%;
+        height: 100%;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+
+    label := Text {
+        width: 100%;
+        height: 100%;
+        text: root.text;
+        color: Brand.sapphire;
+        font-size: 14px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// yetiwelcome's sidebar entry, plus a count badge.
+component NavItem inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    in property <int> count;
+    callback clicked;
+
+    accessible-role: tab;
+    accessible-label: count > 0 ? text + " (" + count + ")" : text;
+    accessible-action-default => { clicked(); }
+    forward-focus: focus;
+    height: 38px;
+    border-radius: 8px;
+    border-width: focus.has-focus ? 2px : 0;
+    border-color: Brand.sapphire-deep;
+    background: selected ? Brand.sapphire : touch.pressed ? Brand.border.darker(0.2) : touch.has-hover ? Brand.border : transparent;
+    animate background { duration: 100ms; easing: ease-out; }
+
+    focus := FocusScope {
+        width: 100%;
+        height: 100%;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 10px;
+        spacing: 8px;
+        Text {
+            text: root.text;
+            color: selected ? #FFFFFF : Brand.ink-mid;
+            font-size: 14px;
+            font-weight: selected ? 600 : 500;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        if root.count > 0: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                height: 20px;
+                min-width: 22px;
+                border-radius: 10px;
+                background: Brand.guava;
+                Text {
+                    text: root.count;
+                    color: Brand.ink-cta;
+                    font-size: 12px;
+                    font-weight: 700;
+                    horizontal-alignment: center;
+                }
+            }
+        }
+    }
+}
+
+component Segment inherits Rectangle {
+    in property <string> text;
+    in property <string> label;
+    in property <bool> selected;
+    callback clicked;
+
+    accessible-role: button;
+    accessible-label: label;
+    accessible-checkable: true;
+    accessible-checked: selected;
+    accessible-action-default => { clicked(); }
+    forward-focus: focus;
+    width: 36px;
+    border-radius: 6px;
+    border-width: focus.has-focus ? 2px : selected ? 1px : 0;
+    border-color: focus.has-focus ? Brand.sapphire-deep : Brand.border;
+    background: selected ? Brand.card : touch.pressed ? Brand.border : transparent;
+    animate background { duration: 100ms; easing: ease-out; }
+
+    focus := FocusScope {
+        width: 100%;
+        height: 100%;
+        key-pressed(event) => {
+            if (event.text == " " || event.text == Key.Return) {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    touch := TouchArea {
+        width: 100%;
+        height: 100%;
+        clicked => { root.clicked(); }
+    }
+
+    Text {
+        width: 100%;
+        height: 100%;
+        text: root.text;
+        color: selected ? Brand.sapphire-deep : Brand.ink-soft;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+// ES / EN segmented control. Language names stay in their own language.
+component LanguageToggle inherits Rectangle {
+    in property <string> lang;
+    callback chosen(string);
+
+    accessible-role: groupbox;
+    accessible-label: @tr("Idioma");
+    height: 30px;
+    width: 78px;
+    border-radius: 8px;
+    background: Brand.sunk.darker(0.04);
+
+    HorizontalLayout {
+        padding: 3px;
+        Segment { text: "ES"; label: "Español"; selected: lang == "es"; clicked => { chosen("es"); } }
+        Segment { text: "EN"; label: "English"; selected: lang == "en"; clicked => { chosen("en"); } }
+    }
+}
+
+component Paragraph inherits Text {
+    color: Brand.ink-mid;
+    font-size: 14px;
+    wrap: word-wrap;
+}
+
+component Card inherits Rectangle {
+    background: Brand.card;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: Brand.border;
+}
+
+// One report: a guava stripe, its title and explanation, and its buttons.
+component ReportCard inherits Card {
+    in property <string> title;
+    in property <string> body;
+    in property <string> button;
+    callback act;
+    callback ignore;
+    clip: true;
+
+    Rectangle {
+        x: 0;
+        width: 4px;
+        background: Brand.guava;
+    }
+
+    HorizontalLayout {
+        padding: 18px;
+        padding-left: 22px;
+        spacing: 18px;
+        VerticalLayout {
+            spacing: 6px;
+            alignment: center;
+            Text {
+                text: root.title;
+                color: Brand.sapphire-deep;
+                font-size: 16px;
+                font-weight: 650;
+                wrap: word-wrap;
+            }
+            Paragraph { text: root.body; }
+        }
+        VerticalLayout {
+            width: 170px;
+            alignment: center;
+            spacing: 8px;
+            if root.button != "": Button {
+                text: root.button;
+                clicked => { root.act(); }
+            }
+            LinkButton {
+                text: @tr("Ignorar");
+                clicked => { root.ignore(); }
+            }
+        }
+    }
+}
+
+component Page inherits ScrollView {
+    in property <string> title;
+    in property <string> intro;
+    in property <bool> shown;
+
+    opacity: shown ? 1 : 0;
+    visible: self.opacity > 0;
+    animate opacity { duration: 150ms; easing: ease-out; }
+
+    VerticalLayout {
+        padding: 32px;
+        padding-top: 28px;
+        spacing: 12px;
+        alignment: start;
+        Text {
+            text: root.title;
+            color: Brand.sapphire-deep;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            wrap: word-wrap;
+        }
+        if root.intro != "": Paragraph {
+            text: root.intro;
+            font-size: 15px;
+        }
+        Rectangle { height: 4px; }
+        @children
+    }
+}
+
+// A label and its value on the system information page.
+component InfoRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+    spacing: 16px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    Text {
+        width: 170px;
+        text: root.label;
+        color: Brand.ink-soft;
+        font-weight: 600;
+    }
+    Text {
+        horizontal-stretch: 1;
+        text: root.value != "" ? root.value : "—";
+        color: Brand.sapphire-deep;
+        wrap: word-wrap;
+    }
+}
+
+export component MainWindow inherits Window {
+    in property <[Report]> reports;
+    in property <int> ignored-count;
+    in property <bool> checking;
+    in property <string> action-error;
+    // System information, filled in by src/system.rs.
+    in property <string> os;
+    in property <string> generation;
+    in property <string> kernel;
+    in property <string> computer;
+    in property <string> bios;
+    in property <string> cpu;
+    in property <string> memory;
+    in property <string> disk;
+    in property <string> graphics;
+    in property <string> desktop;
+    in property <string> hostname;
+    // Crashes: one row per `coredumpctl list` line, newest first.
+    in property <[[StandardListViewItem]]> crashes;
+    in property <string> crash-details;
+    in-out property <int> page;
+    in-out property <string> lang: "es";
+
+    callback act(string);
+    callback ignore(string);
+    callback restore-ignored();
+    callback refresh();
+    callback crash-selected(int);
+    callback language-selected(string);
+
+    title: @tr("Informes del sistema");
+    icon: Brand.logo;
+    preferred-width: 960px;
+    preferred-height: 680px;
+    min-width: 760px;
+    min-height: 520px;
+    background: Brand.frost;
+    default-font-size: 14px;
+
+    pure function report-title(r: Report) -> string {
+        if (r.id == "failed-units") { return @tr("Hay servicios que no arrancaron"); }
+        if (r.id == "low-space") { return @tr("Queda poco espacio en el disco del sistema"); }
+        if (r.id == "rebuild-pending") { return @tr("Hay cambios sin aplicar"); }
+        if (r.id == "reboot-pending") { return @tr("Reinicia el equipo para terminar de actualizar"); }
+        if (r.id == "release-eol") { return @tr("NixOS {} ya no recibe actualizaciones", r.detail); }
+        if (r.id == "new-release") { return @tr("Ya salió NixOS {}", r.detail2); }
+        if (r.id == "out-of-date") { return @tr("El sistema lleva {} días sin actualizarse", r.detail); }
+        if (r.id == "many-generations") { return @tr("Hay {} generaciones del sistema guardadas", r.detail); }
+        return r.id;
+    }
+
+    pure function report-body(r: Report) -> string {
+        if (r.id == "failed-units") {
+            return @tr("Estos servicios fallaron al arrancar: {}. La terminal muestra por qué.", r.detail);
+        }
+        if (r.id == "low-space") {
+            return @tr("Quedan {} libres de {}. Liberar espacio borra las generaciones de más de 14 días; después ya no se puede volver a ellas.", r.detail, r.detail2);
+        }
+        if (r.id == "rebuild-pending") {
+            return @tr("La configuración cambió después de la última reconstrucción. Los cambios empiezan a valer cuando se reconstruye el sistema.");
+        }
+        if (r.id == "reboot-pending") {
+            return @tr("La última actualización instaló un kernel nuevo. El equipo lo empieza a usar al reiniciar.");
+        }
+        if (r.id == "release-eol") {
+            return @tr("Esta versión ya no recibe parches de seguridad. Cambia el canal a NixOS {} y reconstruye el sistema.", r.detail2);
+        }
+        if (r.id == "new-release") {
+            return @tr("Este equipo usa NixOS {}, que todavía recibe parches. Planea el cambio de canal antes de que deje de recibirlos.", r.detail);
+        }
+        if (r.id == "out-of-date") {
+            return @tr("Actualizar descarga los parches más recientes del canal y reconstruye el sistema.");
+        }
+        if (r.id == "many-generations") {
+            return @tr("Cada generación ocupa espacio en el disco y una entrada en el menú de arranque. Liberar espacio borra las de más de 14 días; después ya no se puede volver a ellas.");
+        }
+        return r.detail;
+    }
+
+    pure function report-button(r: Report) -> string {
+        if (r.id == "failed-units") { return @tr("Ver en la terminal"); }
+        if (r.id == "low-space" || r.id == "many-generations") { return @tr("Liberar espacio"); }
+        if (r.id == "rebuild-pending") { return @tr("Aplicar ahora"); }
+        if (r.id == "release-eol" || r.id == "new-release") { return @tr("Notas de la versión"); }
+        if (r.id == "out-of-date") { return @tr("Actualizar ahora"); }
+        return "";
+    }
+
+    pure function dash(value: string) -> string {
+        return value != "" ? value : "—";
+    }
+
+    // The information page as plain text, for "Copiar". Empty fields read as a dash, as on screen.
+    property <string> info-text:
+        @tr("Sistema") + ": " + dash(os) + "\n"
+        + @tr("Generación") + ": " + dash(generation) + "\n"
+        + @tr("Kernel") + ": " + dash(kernel) + "\n"
+        + @tr("Equipo") + ": " + dash(computer) + "\n"
+        + @tr("BIOS") + ": " + dash(bios) + "\n"
+        + @tr("Procesador") + ": " + dash(cpu) + "\n"
+        + @tr("Memoria") + ": " + dash(memory) + "\n"
+        + @tr("Disco") + ": " + dash(disk) + "\n"
+        + @tr("Gráficos") + ": " + dash(graphics) + "\n"
+        + @tr("Escritorio") + ": " + dash(desktop) + "\n"
+        + @tr("Nombre del equipo") + ": " + dash(hostname) + "\n";
+    property <bool> info-copied;
+    property <bool> details-copied;
+
+    HorizontalLayout {
+        Rectangle {
+            width: 230px;
+            background: Brand.sunk;
+            VerticalLayout {
+                padding: 14px;
+                padding-top: 20px;
+                spacing: 4px;
+                HorizontalLayout {
+                    padding-left: 6px;
+                    padding-bottom: 14px;
+                    spacing: 10px;
+                    Image { source: Brand.logo; width: 32px; height: 32px; accessible-role: none; }
+                    Text {
+                        text: @tr("Informes del sistema");
+                        color: Brand.sapphire-deep;
+                        font-size: 15px;
+                        font-weight: 700;
+                        vertical-alignment: center;
+                        wrap: word-wrap;
+                    }
+                }
+                VerticalLayout {
+                    spacing: 4px;
+                    accessible-role: tab-list;
+                    NavItem { text: @tr("Avisos"); count: root.reports.length; selected: page == 0; clicked => { page = 0; } }
+                    NavItem { text: @tr("Información del sistema"); selected: page == 1; clicked => { page = 1; } }
+                    NavItem { text: @tr("Fallos de programas"); selected: page == 2; clicked => { page = 2; } }
+                }
+                Rectangle { vertical-stretch: 1; }
+                HorizontalLayout {
+                    padding-left: 6px;
+                    alignment: start;
+                    LanguageToggle {
+                        lang: root.lang;
+                        chosen(lang) => {
+                            root.lang = lang;
+                            root.language-selected(lang);
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+
+            Page {
+                width: 100%;
+                height: 100%;
+                shown: page == 0;
+                title: @tr("Avisos");
+                intro: @tr("Lo que conviene revisar en este equipo. Las acciones piden la contraseña de un administrador.");
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: start;
+                    Button {
+                        text: root.checking ? @tr("Revisando…") : @tr("Revisar de nuevo");
+                        enabled: !root.checking;
+                        clicked => { root.refresh(); }
+                    }
+                    if root.ignored-count > 0: LinkButton {
+                        text: @tr("Volver a mostrar los ignorados ({})", root.ignored-count);
+                        clicked => { root.restore-ignored(); }
+                    }
+                }
+
+                if root.action-error != "": Card {
+                    clip: true;
+                    Rectangle { x: 0; width: 4px; background: Brand.guava; }
+                    HorizontalLayout {
+                        padding: 14px;
+                        padding-left: 20px;
+                        Paragraph {
+                            text: @tr("No se pudo abrir la acción: {}", root.action-error);
+                            color: Brand.sapphire-deep;
+                        }
+                    }
+                }
+
+                for r in root.reports: ReportCard {
+                    title: root.report-title(r);
+                    body: root.report-body(r);
+                    button: root.report-button(r);
+                    act => { root.act(r.id); }
+                    ignore => { root.ignore(r.key); }
+                }
+
+                if root.reports.length == 0 && !root.checking: Card {
+                    HorizontalLayout {
+                        padding: 22px;
+                        spacing: 16px;
+                        Image { source: Brand.logo; width: 40px; height: 40px; accessible-role: none; }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 4px;
+                            Text {
+                                text: @tr("Todo en orden");
+                                color: Brand.sapphire-deep;
+                                font-size: 16px;
+                                font-weight: 650;
+                            }
+                            Paragraph { text: @tr("No hay avisos para este equipo."); }
+                        }
+                    }
+                }
+            }
+
+            Page {
+                width: 100%;
+                height: 100%;
+                shown: page == 1;
+                title: @tr("Información del sistema");
+                intro: @tr("Copia estos datos cuando pidas ayuda con este equipo.");
+
+                Card {
+                    VerticalLayout {
+                        padding: 18px;
+                        padding-top: 12px;
+                        padding-bottom: 12px;
+                        InfoRow { label: @tr("Sistema"); value: root.os; }
+                        InfoRow { label: @tr("Generación"); value: root.generation; }
+                        InfoRow { label: @tr("Kernel"); value: root.kernel; }
+                        InfoRow { label: @tr("Equipo"); value: root.computer; }
+                        InfoRow { label: @tr("BIOS"); value: root.bios; }
+                        InfoRow { label: @tr("Procesador"); value: root.cpu; }
+                        InfoRow { label: @tr("Memoria"); value: root.memory; }
+                        InfoRow { label: @tr("Disco"); value: root.disk; }
+                        InfoRow { label: @tr("Gráficos"); value: root.graphics; }
+                        InfoRow { label: @tr("Escritorio"); value: root.desktop; }
+                        InfoRow { label: @tr("Nombre del equipo"); value: root.hostname; }
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 12px;
+                    alignment: start;
+                    Button {
+                        text: root.info-copied ? @tr("Copiado") : @tr("Copiar");
+                        clicked => {
+                            info-copy.text = root.info-text;
+                            info-copy.select-all();
+                            info-copy.copy();
+                            info-copy.clear-selection();
+                            root.info-copied = true;
+                        }
+                    }
+                    // Holds the text "Copiar" puts on the clipboard; never shown.
+                    info-copy := TextEdit {
+                        width: 1px;
+                        height: 1px;
+                        opacity: 0;
+                        read-only: true;
+                        accessible-role: none;
+                    }
+                }
+            }
+
+            Page {
+                width: 100%;
+                height: 100%;
+                shown: page == 2;
+                title: @tr("Fallos de programas");
+                intro: @tr("Programas que se cerraron de golpe en este equipo, del más reciente al más antiguo. Los administradores ven los de todas las cuentas.");
+
+                if root.crashes.length == 0: Card {
+                    HorizontalLayout {
+                        padding: 22px;
+                        Paragraph { text: @tr("No hay fallos registrados."); }
+                    }
+                }
+
+                if root.crashes.length > 0: StandardTableView {
+                    height: 220px;
+                    columns: [
+                        { title: @tr("Fecha"), min-width: 150px },
+                        { title: @tr("Programa"), horizontal-stretch: 1 },
+                        { title: @tr("Señal"), min-width: 100px },
+                        { title: @tr("PID"), min-width: 80px },
+                    ];
+                    rows: root.crashes;
+                    current-row-changed(row) => {
+                        root.details-copied = false;
+                        root.crash-selected(row);
+                    }
+                }
+
+                if root.crash-details != "": TextEdit {
+                    height: 260px;
+                    text: root.crash-details;
+                    read-only: true;
+                    font-size: 12px;
+                    accessible-label: @tr("Detalles del fallo");
+                }
+
+                if root.crash-details != "": HorizontalLayout {
+                    alignment: start;
+                    Button {
+                        text: root.details-copied ? @tr("Copiado") : @tr("Copiar los detalles");
+                        clicked => {
+                            details-copy.text = root.crash-details;
+                            details-copy.select-all();
+                            details-copy.copy();
+                            details-copy.clear-selection();
+                            root.details-copied = true;
+                        }
+                    }
+                    details-copy := TextEdit {
+                        width: 1px;
+                        height: 1px;
+                        opacity: 0;
+                        read-only: true;
+                        accessible-role: none;
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,175 @@
+# English strings for yetireport. The Spanish source strings live in ui/yetireport.slint.
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Idioma"
+msgstr "Language"
+
+msgid "Ignorar"
+msgstr "Ignore"
+
+msgid "Informes del sistema"
+msgstr "System Reports"
+
+msgid "Hay servicios que no arrancaron"
+msgstr "Some services failed to start"
+
+msgid "Queda poco espacio en el disco del sistema"
+msgstr "The system disk is running out of space"
+
+msgid "Hay cambios sin aplicar"
+msgstr "There are changes to apply"
+
+msgid "Reinicia el equipo para terminar de actualizar"
+msgstr "Restart the computer to finish updating"
+
+msgid "NixOS {} ya no recibe actualizaciones"
+msgstr "NixOS {} no longer gets updates"
+
+msgid "Ya salió NixOS {}"
+msgstr "NixOS {} is out"
+
+msgid "El sistema lleva {} días sin actualizarse"
+msgstr "The system has not been updated for {} days"
+
+msgid "Hay {} generaciones del sistema guardadas"
+msgstr "{} system generations are kept"
+
+msgid "Estos servicios fallaron al arrancar: {}. La terminal muestra por qué."
+msgstr "These services failed to start: {}. The terminal shows why."
+
+msgid "Quedan {} libres de {}. Liberar espacio borra las generaciones de más de 14 días; después ya no se puede volver a ellas."
+msgstr "{} free of {}. Freeing space deletes generations older than 14 days; you cannot go back to them afterwards."
+
+msgid "La configuración cambió después de la última reconstrucción. Los cambios empiezan a valer cuando se reconstruye el sistema."
+msgstr "The configuration changed after the last rebuild. The changes take effect when the system is rebuilt."
+
+msgid "La última actualización instaló un kernel nuevo. El equipo lo empieza a usar al reiniciar."
+msgstr "The last update installed a new kernel. The computer starts using it after a restart."
+
+msgid "Esta versión ya no recibe parches de seguridad. Cambia el canal a NixOS {} y reconstruye el sistema."
+msgstr "This release no longer gets security fixes. Switch the channel to NixOS {} and rebuild the system."
+
+msgid "Este equipo usa NixOS {}, que todavía recibe parches. Planea el cambio de canal antes de que deje de recibirlos."
+msgstr "This computer runs NixOS {}, which still gets fixes. Plan the channel switch before they stop."
+
+msgid "Actualizar descarga los parches más recientes del canal y reconstruye el sistema."
+msgstr "Updating downloads the newest fixes from the channel and rebuilds the system."
+
+msgid "Cada generación ocupa espacio en el disco y una entrada en el menú de arranque. Liberar espacio borra las de más de 14 días; después ya no se puede volver a ellas."
+msgstr "Each generation takes disk space and a boot menu entry. Freeing space deletes the ones older than 14 days; you cannot go back to them afterwards."
+
+msgid "Ver en la terminal"
+msgstr "Show in terminal"
+
+msgid "Liberar espacio"
+msgstr "Free up space"
+
+msgid "Aplicar ahora"
+msgstr "Apply now"
+
+msgid "Notas de la versión"
+msgstr "Release notes"
+
+msgid "Actualizar ahora"
+msgstr "Update now"
+
+msgid "Sistema"
+msgstr "System"
+
+msgid "Generación"
+msgstr "Generation"
+
+msgid "Kernel"
+msgstr "Kernel"
+
+msgid "Equipo"
+msgstr "Computer"
+
+msgid "BIOS"
+msgstr "BIOS"
+
+msgid "Procesador"
+msgstr "Processor"
+
+msgid "Memoria"
+msgstr "Memory"
+
+msgid "Disco"
+msgstr "Disk"
+
+msgid "Gráficos"
+msgstr "Graphics"
+
+msgid "Escritorio"
+msgstr "Desktop"
+
+msgid "Nombre del equipo"
+msgstr "Host name"
+
+msgid "Avisos"
+msgstr "Reports"
+
+msgid "Información del sistema"
+msgstr "System information"
+
+msgid "Fallos de programas"
+msgstr "Program crashes"
+
+msgid "Lo que conviene revisar en este equipo. Las acciones piden la contraseña de un administrador."
+msgstr "What is worth checking on this computer. Actions ask for an administrator password."
+
+msgid "Revisando…"
+msgstr "Checking…"
+
+msgid "Revisar de nuevo"
+msgstr "Check again"
+
+msgid "Volver a mostrar los ignorados ({})"
+msgstr "Show ignored reports again ({})"
+
+msgid "No se pudo abrir la acción: {}"
+msgstr "Could not start the action: {}"
+
+msgid "Todo en orden"
+msgstr "All good"
+
+msgid "No hay avisos para este equipo."
+msgstr "There are no reports for this computer."
+
+msgid "Copia estos datos cuando pidas ayuda con este equipo."
+msgstr "Copy this when you ask for help with this computer."
+
+msgid "Copiado"
+msgstr "Copied"
+
+msgid "Copiar"
+msgstr "Copy"
+
+msgid "Programas que se cerraron de golpe en este equipo, del más reciente al más antiguo. Los administradores ven los de todas las cuentas."
+msgstr "Programs that crashed on this computer, newest first. Administrators see those of every account."
+
+msgid "No hay fallos registrados."
+msgstr "No crashes recorded."
+
+msgid "Fecha"
+msgstr "Date"
+
+msgid "Programa"
+msgstr "Program"
+
+msgid "Señal"
+msgstr "Signal"
+
+msgid "PID"
+msgstr "PID"
+
+msgid "Detalles del fallo"
+msgstr "Crash details"
+
+msgid "Copiar los detalles"
+msgstr "Copy the details"
